@@ -46,9 +46,12 @@ class ClickhouseConnector(SQLConnector):
 
         if config["driver"] == "http":
             if config["secure"]:
-                secure_options = f"protocol=https&verify={config['verify']}"
-
-                if not config["verify"]:
+                verify = config.get("verify", True)
+                secure_options = "protocol=https"
+                # Only for http driver, verify=true is not coerced to a boolean, which breaks SSL checks.
+                # Leave verify out when it's True; the HTTP client verifies by default.
+                if not verify:
+                    secure_options = f"{secure_options}&verify=false"
                     # disable urllib3 warning
                     import urllib3
                     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
